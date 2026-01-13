@@ -48,6 +48,8 @@ class WAYRAGEngine:
         # Configuration
         self.api_key = os.getenv("GEMINI_API_KEY")
         self.qdrant_url = os.getenv("QDRANT_URL", "http://localhost:6333")
+        # ✅ FIX: Load model from env or use gemini-1.5-flash as default (Replaces hardcoded gemini-pro)
+        self.gemini_model_name = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
         self.embedding_model = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
         self.confidence_threshold = 0.6
     
@@ -99,6 +101,8 @@ class WAYRAGEngine:
         try:
             # Re-read from environment (in case it was just loaded)
             self.api_key = os.getenv("GEMINI_API_KEY")
+            # ✅ FIX: Re-read model name from env
+            self.gemini_model_name = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
             
             # Debug output
             if not self.api_key:
@@ -111,9 +115,12 @@ class WAYRAGEngine:
             
             # Success
             print(f"\n✅ GEMINI_API_KEY loaded: {self.api_key[:15]}...")
-            logger.info("Initializing Gemini client")
+            print(f"✅ Using Gemini Model: {self.gemini_model_name}")
+            logger.info(f"Initializing Gemini client with model: {self.gemini_model_name}")
+            
             genai.configure(api_key=self.api_key)
-            self.llm_model = genai.GenerativeModel("gemini-pro")
+            # ✅ FIX: Use dynamic model name instead of hardcoded "gemini-pro"
+            self.llm_model = genai.GenerativeModel(self.gemini_model_name)
             logger.info("Gemini client initialized successfully")
         except ImportError:
             logger.warning("google-generativeai not installed. Install with: pip install google-generativeai")
